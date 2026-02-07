@@ -1,0 +1,20 @@
+{
+  "version": 2,
+  "dgSpecHash": "pu05XDcwRMZAMZtgQZtMPx84yqP/FHTYjjrsM01j3bbXOECotUIXVBUHFDscAkVHzM1RLHt/Py3JgzHwTboyeg==",
+  "success": true,
+  "projectFilePath": "D:\\Works\\DWS\\dws-system\\Dws.Core\\Dws.Core.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\HP\\.nuget\\packages\\microsoft.extensions.configuration\\10.0.2\\microsoft.extensions.configuration.10.0.2.nupkg.sha512",
+    "C:\\Users\\HP\\.nuget\\packages\\microsoft.extensions.configuration.abstractions\\10.0.2\\microsoft.extensions.configuration.abstractions.10.0.2.nupkg.sha512",
+    "C:\\Users\\HP\\.nuget\\packages\\microsoft.extensions.configuration.binder\\10.0.2\\microsoft.extensions.configuration.binder.10.0.2.nupkg.sha512",
+    "C:\\Users\\HP\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\10.0.2\\microsoft.extensions.dependencyinjection.abstractions.10.0.2.nupkg.sha512",
+    "C:\\Users\\HP\\.nuget\\packages\\microsoft.extensions.logging.abstractions\\10.0.2\\microsoft.extensions.logging.abstractions.10.0.2.nupkg.sha512",
+    "C:\\Users\\HP\\.nuget\\packages\\microsoft.extensions.primitives\\10.0.2\\microsoft.extensions.primitives.10.0.2.nupkg.sha512",
+    "C:\\Users\\HP\\.nuget\\packages\\nats.client.abstractions\\2.7.1\\nats.client.abstractions.2.7.1.nupkg.sha512",
+    "C:\\Users\\HP\\.nuget\\packages\\nats.client.core\\2.7.1\\nats.client.core.2.7.1.nupkg.sha512",
+    "C:\\Users\\HP\\.nuget\\packages\\nats.client.jetstream\\2.7.1\\nats.client.jetstream.2.7.1.nupkg.sha512",
+    "C:\\Users\\HP\\.nuget\\packages\\system.diagnostics.diagnosticsource\\10.0.2\\system.diagnostics.diagnosticsource.10.0.2.nupkg.sha512",
+    "C:\\Users\\HP\\.nuget\\packages\\system.io.pipelines\\8.0.0\\system.io.pipelines.8.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}

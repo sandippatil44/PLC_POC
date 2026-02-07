@@ -1,0 +1,37 @@
+version: "3.9"
+
+services:
+  nats:
+    image: nats:latest
+    command: ["-js"]
+    ports:
+      - "4222:4222"
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: dws
+      POSTGRES_PASSWORD: dws123
+      POSTGRES_DB: dwsdb
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+
+  plc-adapter:
+    build: ./plc-adapter
+    environment:
+      PLC_MODE: SIMULATOR   # REAL or SIMULATOR
+      PLC_ENDPOINT: opc.tcp://host.docker.internal:4840
+      NATS_URL: nats://nats:4222
+    depends_on:
+      - nats
+
+  scan-processor:
+    build: ./scan-processor
+    environment:
+      NATS_URL: nats://nats:4222
+      DB_CONN: Host=postgres;Username=dws;Password=dws123;Database=dwsdb
+    depends_on:
+      - nats
+      - postgres

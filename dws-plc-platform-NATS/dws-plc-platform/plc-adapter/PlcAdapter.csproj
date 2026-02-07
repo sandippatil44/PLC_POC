@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="NATS.Client" Version="1.0.0" />
+      <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua" Version="1.4.370.73" />
+    </ItemGroup>
+
+</Project>

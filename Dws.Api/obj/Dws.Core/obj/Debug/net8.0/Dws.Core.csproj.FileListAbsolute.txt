@@ -1,0 +1,12 @@
+D:\Works\DWS\dws-system\Dws.Core\obj\Debug\net8.0\Dws.Core.csproj.AssemblyReference.cache
+D:\Works\DWS\dws-system\Dws.Core\obj\Debug\net8.0\Dws.Core.GeneratedMSBuildEditorConfig.editorconfig
+D:\Works\DWS\dws-system\Dws.Core\obj\Debug\net8.0\Dws.Core.AssemblyInfoInputs.cache
+D:\Works\DWS\dws-system\Dws.Core\obj\Debug\net8.0\Dws.Core.AssemblyInfo.cs
+D:\Works\DWS\dws-system\Dws.Core\obj\Debug\net8.0\Dws.Core.csproj.CoreCompileInputs.cache
+D:\Works\DWS\dws-system\Dws.Core\bin\Debug\net8.0\Dws.Core.deps.json
+D:\Works\DWS\dws-system\Dws.Core\bin\Debug\net8.0\Dws.Core.dll
+D:\Works\DWS\dws-system\Dws.Core\bin\Debug\net8.0\Dws.Core.pdb
+D:\Works\DWS\dws-system\Dws.Core\obj\Debug\net8.0\Dws.Core.dll
+D:\Works\DWS\dws-system\Dws.Core\obj\Debug\net8.0\refint\Dws.Core.dll
+D:\Works\DWS\dws-system\Dws.Core\obj\Debug\net8.0\Dws.Core.pdb
+D:\Works\DWS\dws-system\Dws.Core\obj\Debug\net8.0\ref\Dws.Core.dll

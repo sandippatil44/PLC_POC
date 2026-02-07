@@ -1,0 +1,6 @@
+@Dws.Vision_HostAddress = http://localhost:5208
+
+GET {{Dws.Vision_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

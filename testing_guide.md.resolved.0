@@ -1,0 +1,300 @@
+# NATS JetStream Testing & Running Guide
+
+## 🎯 What Was Changed
+
+### Package Upgrade
+- ✅ **Upgraded**: `NATS.Client` v1.1.8 → `NATS.Net` v2.4.0
+- **Why**: Modern async/await support, better JetStream APIs, active maintenance
+
+### New Services Created
+
+1. **[INatsPublisher.cs](file:///d:/Works/DWS/dws-system/Dws.Api/Services/INatsPublisher.cs)**
+   - Interface for publishing messages
+   - Enables dependency injection and testing
+
+2. **[NatsJetStreamService.cs](file:///d:/Works/DWS/dws-system/Dws.Api/Services/NatsJetStreamService.cs)**
+   - Manages NATS connection lifecycle
+   - Creates JetStream stream: `DWS_STREAM`
+   - Configures durable consumer: `dws-consumer`
+   - Retention: Work queue (messages deleted after ack)
+
+3. **[NatsPublisherService.cs](file:///d:/Works/DWS/dws-system/Dws.Api/Services/NatsPublisherService.cs)**
+   - Publishes messages to JetStream
+   - Handles serialization and acknowledgments
+
+4. **[NatsConsumerService.cs](file:///d:/Works/DWS/dws-system/Dws.Api/Services/NatsConsumerService.cs)**
+   - Background service consuming messages
+   - Automatic acknowledgment and redelivery
+   - Logs all consumed messages
+
+### Updated Files
+
+- **[SimulatedPlcReader.cs](file:///d:/Works/DWS/dws-system/Dws.Api/Plc/SimulatedPlcReader.cs)**: Now uses [INatsPublisher](file:///d:/Works/DWS/dws-system/Dws.Api/Services/INatsPublisher.cs#6-16) via dependency injection
+- **[Program.cs](file:///d:/Works/DWS/dws-system/Dws.Api/Program.cs)**: Registers NATS services and initializes stream
+- **[appsettings.json](file:///d:/Works/DWS/dws-system/Dws.Api/appsettings.json)**: Added JetStream configuration
+
+---
+
+## 🚀 How to Run
+
+### Step 1: Restore Packages
+```powershell
+cd d:\Works\DWS\dws-system\Dws.Api
+dotnet restore
+```
+
+### Step 2: Start Services with Docker Compose
+```powershell
+docker-compose up --build
+```
+
+This will start:
+- **NATS Server** (with JetStream enabled) on port 4222
+- **PostgreSQL Database** on port 5432
+- **API Service** on port 8080
+
+### Step 3: Watch the Logs
+
+You should see logs indicating:
+```
+✅ Connecting to NATS at nats://localhost:4222
+✅ Connected to NATS successfully
+✅ Creating/updating JetStream stream: DWS_STREAM
+✅ Stream DWS_STREAM created/updated successfully
+✅ Creating/updating consumer: dws-consumer
+✅ Consumer dws-consumer created/updated successfully
+✅ Published scan 1 to JetStream subject 'plc.data'
+✅ Consumed message from JetStream - ScanId: 1, Subject: plc.data
+```
+
+---
+
+## ✅ Verification Steps
+
+### 1. Check NATS Monitoring Dashboard
+```powershell
+# Open in browser
+http://localhost:8222
+```
+
+Or use curl:
+```powershell
+curl http://localhost:8222/jsz
+```
+
+**Expected**: You should see `DWS_STREAM` in the streams list
+
+### 2. Verify Message Publishing
+
+Check application logs for:
+```
+Published scan {ScanId} to JetStream subject 'plc.data'
+```
+
+### 3. Verify Message Consumption
+
+Check application logs for:
+```
+Consumed message from JetStream - ScanId: {ScanId}, Subject: plc.data, Sequence: {Seq}
+```
+
+### 4. Check Database Persistence
+
+Query the scans endpoint:
+```powershell
+curl http://localhost:8080/scans
+```
+
+**Expected**: JSON array of DwsScan records
+
+### 5. Test Health Endpoint
+```powershell
+curl http://localhost:8080/health
+```
+
+**Expected**: `Healthy` status
+
+---
+
+## 🔍 What to Look For
+
+### Success Indicators
+
+✅ **Stream Created**: Log shows "Stream DWS_STREAM created/updated successfully"
+✅ **Consumer Created**: Log shows "Consumer dws-consumer created/updated successfully"
+✅ **Messages Published**: Log shows "Published scan X to JetStream"
+✅ **Messages Consumed**: Log shows "Consumed message from JetStream - ScanId: X"
+✅ **No Errors**: No NATS connection errors in logs
+✅ **Database Populated**: `/scans` endpoint returns data
+
+### Message Flow
+
+```
+SimulatedPlcReader → INatsPublisher → JetStream Stream → NatsConsumerService
+                                              ↓
+                                         PostgreSQL
+```
+
+1. **PLC Reader** generates scan data every 200ms
+2. **Publisher** sends to JetStream subject `plc.data`
+3. **JetStream** persists message in `DWS_STREAM`
+4. **Consumer** receives and acknowledges message
+5. **DwsWorker** saves to PostgreSQL database
+
+---
+
+## 🧪 Advanced Testing
+
+### Test with NATS CLI (Optional)
+
+If you have NATS CLI installed:
+
+```bash
+# View stream information
+nats stream info DWS_STREAM
+
+# View consumer information
+nats consumer info DWS_STREAM dws-consumer
+
+# Monitor messages in real-time
+nats stream view DWS_STREAM
+
+# Publish a test message manually
+nats pub plc.data '{"ScanId":999,"Weight":10.5,"Length":50,"Width":30,"Height":20}'
+```
+
+### Test Failure Scenarios
+
+**1. Stop NATS Server**
+```powershell
+docker-compose stop nats
+```
+- API should log connection errors
+- Messages should queue in memory
+
+**2. Restart NATS Server**
+```powershell
+docker-compose start nats
+```
+- API should reconnect automatically
+- Consumer should resume from last acknowledged message
+
+**3. Scale API Instances**
+```powershell
+docker-compose up --scale api=2
+```
+- Only one consumer should process each message (work queue pattern)
+
+---
+
+## 📊 Configuration Reference
+
+### appsettings.json
+
+```json
+"JetStream": {
+  "Url": "nats://localhost:4222",        // NATS server URL
+  "StreamName": "DWS_STREAM",            // Stream name
+  "Subjects": ["plc.data", "plc.ack"],   // Subjects to listen to
+  "ConsumerName": "dws-consumer",        // Durable consumer name
+  "MaxMessages": 10000                   // Max messages in stream
+}
+```
+
+### Stream Configuration
+
+- **Name**: `DWS_STREAM`
+- **Subjects**: `plc.data`, `plc.ack`
+- **Retention**: Work queue (messages deleted after ack)
+- **Max Messages**: 10,000
+- **Max Age**: 24 hours
+- **Storage**: File (persistent)
+
+### Consumer Configuration
+
+- **Name**: `dws-consumer`
+- **Durable**: Yes (survives restarts)
+- **Ack Policy**: Explicit (manual acknowledgment)
+- **Max Deliver**: 3 attempts
+- **Ack Wait**: 30 seconds
+
+---
+
+## 🐛 Troubleshooting
+
+### Issue: "NATS connection not initialized"
+
+**Cause**: Stream initialization failed
+**Solution**: Check NATS server is running and accessible
+
+```powershell
+docker-compose ps
+```
+
+### Issue: No messages being consumed
+
+**Cause**: Consumer not started or subject mismatch
+**Solution**: 
+1. Check logs for "Starting NATS JetStream consumer"
+2. Verify subject in config matches publisher subject
+
+### Issue: "Stream not found"
+
+**Cause**: Stream creation failed
+**Solution**: Check NATS server has JetStream enabled
+
+```powershell
+docker-compose logs nats | grep "jetstream"
+```
+
+Should see: `[INF] Starting JetStream`
+
+### Issue: Messages not persisting
+
+**Cause**: Database connection issue
+**Solution**: Check PostgreSQL is running
+
+```powershell
+docker-compose logs db
+```
+
+---
+
+## 🎓 Key Concepts
+
+### JetStream vs Core NATS
+
+- **Core NATS**: Fire-and-forget messaging (no persistence)
+- **JetStream**: Persistent streams with acknowledgments
+
+### Work Queue Pattern
+
+- Messages are deleted after acknowledgment
+- Only one consumer processes each message
+- Ideal for task distribution
+
+### Durable Consumer
+
+- Survives service restarts
+- Resumes from last acknowledged message
+- Prevents message loss during downtime
+
+---
+
+## 📝 Next Steps
+
+After successful testing, you can:
+
+1. **Extend Consumer Logic**: Add custom processing in [NatsConsumerService.cs](file:///d:/Works/DWS/dws-system/Dws.Api/Services/NatsConsumerService.cs)
+2. **Add More Subjects**: Publish different message types (e.g., `plc.ack`, `plc.error`)
+3. **Monitor Metrics**: Use NATS monitoring endpoint for dashboards
+4. **Add Error Handling**: Implement dead letter queue for failed messages
+5. **Scale Horizontally**: Run multiple API instances with load balancing
+
+---
+
+## 🔗 Useful Links
+
+- [NATS.Net Documentation](https://github.com/nats-io/nats.net.v2)
+- [JetStream Concepts](https://docs.nats.io/nats-concepts/jetstream)
+- [NATS Monitoring](https://docs.nats.io/running-a-nats-service/nats_admin/monitoring)

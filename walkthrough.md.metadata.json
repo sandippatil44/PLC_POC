@@ -1,0 +1,5 @@
+{
+  "artifactType": "ARTIFACT_TYPE_WALKTHROUGH",
+  "summary": "Walkthrough of completed NATS JetStream integration showing all changes made, files created/modified, and instructions for testing the implementation.",
+  "updatedAt": "2026-02-04T17:45:55.487006700Z"
+}

@@ -1,0 +1,80 @@
+version: "3.9"
+
+services:
+  nats:
+    image: nats:latest
+    command: [ "-js", "-m", "8222" ]
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    healthcheck:
+      test: [ "CMD-SHELL", "nc -z localhost 4222 || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: dws
+      POSTGRES_USER: dws
+      POSTGRES_PASSWORD: dws
+    volumes:
+      - ./Dws.Api/Plc/db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U dws" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: minio123
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  # Core PLC Controller
+  api:
+    build:
+      context: .
+      dockerfile: Dws.Api/Dockerfile
+    deploy:
+      replicas: 1
+    depends_on:
+      db:
+        condition: service_healthy
+      nats:
+        condition: service_started
+    environment:
+      POSTGRES_USER: dws
+      ConnectionStrings__Postgres: "Host=db;Database=dws;Username=dws;Password=dws"
+      Nats__Url: "nats://nats:4222"
+    entrypoint: [ "/bin/sh", "-c", "/wait-for-postgres.sh db dotnet Dws.Api.dll" ]
+    ports:
+      - "8080:8080"
+
+  # Vision Processing Node
+  vision:
+    build:
+      context: .
+      dockerfile: Dws.Vision/Dockerfile
+    depends_on:
+      - nats
+      - minio
+    environment:
+      Nats__Url: "nats://nats:4222"
+      S3__ServiceUrl: "http://minio:9000"
+      S3__AccessKey: "minio"
+      S3__SecretKey: "minio123"
+    ports:
+      - "8081:8080"
+
+volumes:
+  minio_data:
